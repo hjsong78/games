@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미니 게임 모음</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 동네 오락실처럼 반갑고 가벼운
+   IDEA: 오락실 진열대 — 게임마다 화면이 켜진 기계 한 대씩
+   PICTURE: 실제 게임 화면 썸네일이 카드의 절반 이상을 채움
+   COLOUR and TYPE: 깊은 밤색 바닥, 귤색·민트 포인트, 따뜻한 크림 글자 / Jua + Gowun Dodum
+   LAYOUT: 큰 제목, 게임 카드 2열(휴대폰 1열), 아래 짧은 안내 */
+:root{color-scheme:light dark;--bg:light-dark(#fff4e2,#1b1410);--ink:light-dark(#2a1a0e,#fbead2);--card:light-dark(#fff,#2a1f18);--muted:light-dark(#7a5a3e,#c9a988);--accent:#ef5b45;--accent-dk:#b23a28}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,5vw,64px) max(5vw,16px);max-width:1040px;margin:0 auto}
+header{display:grid;gap:8px;margin-bottom:clamp(20px,4vw,36px)}
+h1{font:400 clamp(36px,7vw,52px)/1.05 "Jua",sans-serif;margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted);font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:clamp(16px,3vw,28px)}
+.game{display:flex;flex-direction:column;background:var(--card);border-radius:24px;overflow:hidden;color:inherit;text-decoration:none;box-shadow:0 14px 34px -22px rgba(80,40,0,.55);transition:transform .2s,box-shadow .2s}
+.game:hover{transform:translateY(-4px);box-shadow:0 22px 40px -22px rgba(80,40,0,.7)}
+.game:focus-visible{outline:3px solid #ffd35a;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.game{transition:none}.game:hover{transform:none}}
+.shot{aspect-ratio:4/3;background:#1f4d2b;overflow:hidden}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.body h2{font:400 26px/1.1 "Jua",sans-serif;margin:0}
+.body p{margin:0;color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.tags span{font-size:13px;border-radius:999px;padding:3px 10px;background:light-dark(#fff4e2,#3a2a20)}
+.play{margin-top:auto;padding-top:10px}
+.play span{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;background:var(--accent);color:#fff;font:400 18px "Jua",sans-serif;box-shadow:0 4px 0 var(--accent-dk)}
+footer{margin-top:clamp(28px,5vw,48px);color:var(--muted);font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<main class="band">
+  <header>
+    <h1>미니 게임 모음</h1>
+    <p>브라우저에서 바로 즐기는 작은 게임들이에요. 하고 싶은 게임을 골라 보세요.</p>
+  </header>
+  <div class="grid" id="list"></div>
+  <footer>휴대폰에서도 화면을 밀거나 방향 버튼으로 할 수 있어요.</footer>
+</main>
+
+<script>
+{
+/* 새 게임을 추가하려면: 폴더를 하나 만들고(index.html, thumb.jpg) 아래 목록에 한 줄 추가하세요. */
+const GAMES = [
+  {path: 'snake/', name: '뱀 게임', thumb: 'snake/thumb.jpg',
+   desc: '사과를 먹을수록 길어지고 점점 빨라져요. 내 몸에 닿으면 끝! 점수를 등록해 순위를 겨뤄 보세요.',
+   tags: ['아케이드', '순위표', '방향키']},
+  {path: 'block/', name: '벽돌 굴리기', thumb: 'block/thumb.jpg',
+   desc: '두 칸짜리 벽돌을 굴려 똑바로 세운 채 구멍에 넣는 3D 퍼즐. 8개 레벨, 막히면 힌트도 있어요.',
+   tags: ['퍼즐', '8개 레벨', '힌트']},
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('list').innerHTML = GAMES.map(g => `
+  <a class="game" href="${esc(g.path)}">
+    <div class="shot"><img src="${esc(g.thumb)}" alt="${esc(g.name)} 화면" loading="lazy"></div>
+    <div class="body">
+      <h2>${esc(g.name)}</h2>
+      <p>${esc(g.desc)}</p>
+      <div class="tags">${g.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+      <div class="play"><span>플레이 ▶</span></div>
+    </div>
+  </a>`).join('');
+}
+</script>
+</body>
+</html>
