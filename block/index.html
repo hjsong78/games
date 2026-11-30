@@ -48,6 +48,8 @@ button:disabled{opacity:.45;cursor:default}
 @keyframes pulse{to{transform:scale(1.1)}}
 @media(prefers-reduced-motion:reduce){.pad button.hint{animation:none}}
 .side{display:flex;flex-direction:column;gap:10px;align-items:flex-end;flex:1}
+.lock{font-size:14px;color:var(--muted);text-align:right;margin:0}.lock:empty{display:none}
+button[hidden]{display:none}
 .keys{font-size:14px;color:var(--muted);text-align:right;line-height:1.5}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:20px}
 .legend div{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.35}
@@ -58,7 +60,7 @@ button:disabled{opacity:.45;cursor:default}
 .lv button{border-radius:14px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding:4px;font-size:20px}
 .lv button small{font:12px "Gowun Dodum",sans-serif;opacity:.9}
 .lv button.cur{outline:3px solid #ffd35a;outline-offset:2px}
-@media(max-width:520px){.pad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}.keys{display:none}.side{align-items:stretch}}
+@media(max-width:520px){.lock{text-align:center}.pad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}.keys{display:none}.side{align-items:stretch}}
 .home{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;margin:-6px 0 4px;color:inherit;font:400 17px "Jua",sans-serif;text-decoration:none;opacity:.8}.home:hover{opacity:1;text-decoration:underline}
 </style>
 </head>
@@ -80,7 +82,7 @@ button:disabled{opacity:.45;cursor:default}
     <div class="overlay" id="ov">
       <h2 id="ovTitle">벽돌 굴리기</h2>
       <div class="stars" id="ovStars" hidden></div>
-      <p id="ovText">방향키로 벽돌을 굴려요. 벽돌이 서 있어야만 구멍에 들어가요.<br>막히면 힌트를 눌러 보세요.</p>
+      <p id="ovText">방향키로 벽돌을 굴려요. 벽돌이 서 있어야만 구멍에 들어가요.<br>여러 번 다시 도전하면 '한 수 취소'와 '힌트'가 열려요.</p>
       <div class="row">
         <button id="ovMain">시작하기</button>
         <button class="alt" id="ovRetry" hidden>다시 하기</button>
@@ -97,11 +99,12 @@ button:disabled{opacity:.45;cursor:default}
     </div>
     <div class="side">
       <div class="row" style="justify-content:flex-end">
-        <button class="alt" id="hintBtn">힌트</button>
-        <button class="alt" id="undoBtn">한 수 취소</button>
+        <button class="alt" id="hintBtn" hidden>힌트</button>
+        <button class="alt" id="undoBtn" hidden>한 수 취소</button>
         <button id="restartBtn">처음부터</button>
       </div>
-      <div class="keys">방향키·WASD 이동 · Z 한 수 취소<br>R 처음부터 · H 힌트 · 화면을 밀어도 돼요</div>
+      <p class="lock" id="lock"></p>
+      <div class="keys" id="keys"></div>
     </div>
   </div>
 
@@ -323,8 +326,10 @@ const LEVELS = [
 /* ================= 상태 ================= */
 const $ = id => document.getElementById(id);
 let li = 0, L, st, bridge, moves, history, busy = false, playing = false, hintDir = null, hintsUsed = 0;
-let progress = {unlocked: 1, stars: {}};
+let progress = {unlocked: 1, stars: {}, tries: {}};
 try { progress = Object.assign(progress, JSON.parse(localStorage.getItem('block-progress')) || {}); } catch (e) {}
+progress.tries = progress.tries || {};
+const UNDO_AT = 5, HINT_AT = 10; // 이 횟수 이상 다시 도전하면 버튼이 열림
 const saveProgress = () => { try { localStorage.setItem('block-progress', JSON.stringify(progress)); } catch (e) {} };
 const minMoves = LEVELS.map(l => solve(parse(l.map)).length);
 
@@ -463,6 +468,7 @@ let tipTimer;
 function tip(msg, keep) { tipEl.textContent = msg; clearTimeout(tipTimer); if (!keep && msg) tipTimer = setTimeout(() => tipEl.textContent = '', 3200); }
 
 function loadLevel(i, auto) {
+  if (auto && moves > 0) { progress.tries[i] = (progress.tries[i] || 0) + 1; saveProgress(); } // 한 번이라도 움직인 뒤 떨어짐·다시 하기 = 재도전
   li = i; L = parse(LEVELS[i].map); st = {...L.start}; bridge = false; moves = 0; history = []; hintsUsed = 0;
   busy = false; anim = null; clearHint();
   buildLevel(); pose(st); hud(); renderLevels();
@@ -477,6 +483,13 @@ function hud() {
   $('hMoves').textContent = moves;
   $('hMin').textContent = minMoves[li];
   $('undoBtn').disabled = !history.length;
+  const t = progress.tries[li] || 0;
+  $('undoBtn').hidden = t < UNDO_AT;
+  $('hintBtn').hidden = t < HINT_AT;
+  $('lock').textContent = t < UNDO_AT ? `${UNDO_AT - t}번 더 다시 도전하면 '한 수 취소'가 열려요.`
+    : t < HINT_AT ? `${HINT_AT - t}번 더 다시 도전하면 '힌트'가 열려요.` : '';
+  $('keys').innerHTML = '방향키·WASD 이동 · R 처음부터' + (t >= UNDO_AT ? ' · Z 한 수 취소' : '') +
+    '<br>' + (t >= HINT_AT ? 'H 힌트 · ' : '') + '화면을 밀어도 돼요';
 }
 
 function go(d) {
@@ -499,11 +512,13 @@ function go(d) {
   });
 }
 function undo() {
+  if ($('undoBtn').hidden) return;
   if (!playing || busy || !history.length) return;
   const h = history.pop(); st = h.st; bridge = h.bridge; moves++; syncBridges(); pose(st); clearHint(); hud();
 }
 function clearHint() { hintDir = null; document.querySelectorAll('.pad button').forEach(b => b.classList.remove('hint')); }
 function hint() {
+  if ($('hintBtn').hidden) return;
   if (!playing || busy) return;
   const path = solve(L, st, bridge);
   if (!path) { tip('이 상태에서는 길이 없어요. 한 수 취소나 처음부터를 눌러 보세요.'); return; }
