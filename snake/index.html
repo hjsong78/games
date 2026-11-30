@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff4e2,#1b1410);--ink:light-dark(#2a1a0e,#fbead2);--shell:light-dark(#f59b2b,#c46f12);--shell-dk:light-dark(#c9700f,#8a4c09);--screen:#1f4d2b;--screen2:#245a32;--accent:#e8412c;--muted:light-dark(#7a5a3e,#c9a988)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:clamp(16px,3vw,40px) 12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;overscroll-behavior:none;display:flex;flex-direction:column;align-items:center;padding:clamp(16px,3vw,40px) 12px}
 h1{font:400 clamp(32px,6vw,44px)/1.05 "Jua",sans-serif;margin:0 0 6px;text-wrap:balance}
 .sub{margin:0 0 18px;color:var(--muted);text-align:center}
 .console{width:min(560px,100%);background:linear-gradient(160deg,var(--shell),var(--shell-dk));border-radius:28px 28px 64px 28px;padding:18px 18px 26px;box-shadow:0 18px 40px -18px rgba(80,40,0,.55),inset 0 3px 0 rgba(255,255,255,.35),inset 0 -6px 0 rgba(0,0,0,.15)}
@@ -23,9 +23,9 @@ h1{font:400 clamp(32px,6vw,44px)/1.05 "Jua",sans-serif;margin:0 0 6px;text-wrap:
 .hud div{background:rgba(255,255,255,.55);border-radius:14px;padding:6px 12px;flex:1;text-align:center;line-height:1.2}
 .hud small{display:block;font:13px "Gowun Dodum",sans-serif;opacity:.75}
 .hud b{font-size:24px;font-weight:400}
-.screen{position:relative;aspect-ratio:1;background:#0f2a17;border-radius:14px;padding:8px;box-shadow:inset 0 4px 10px rgba(0,0,0,.6)}
+.screen{position:relative;aspect-ratio:1;margin:0 auto;max-width:100%;background:#0f2a17;border-radius:14px;padding:8px;box-shadow:inset 0 4px 10px rgba(0,0,0,.6)}
 canvas{display:block;width:100%;height:100%;border-radius:8px;touch-action:none}
-.overlay{position:absolute;inset:8px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(10,30,15,.72);color:#fff;text-align:center;padding:16px}
+.overlay{position:absolute;inset:8px;overflow-y:auto;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(10,30,15,.72);color:#fff;text-align:center;padding:16px}
 .overlay[hidden]{display:none}
 .overlay h2{font:400 clamp(28px,6vw,40px)/1.05 "Jua",sans-serif;margin:0}
 .overlay p{margin:0;opacity:.9}
@@ -57,7 +57,7 @@ button:focus-visible{outline:3px solid #ffe08a;outline-offset:3px}
 .mine .v{font:400 20px/1.2 "Jua",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .board li.gap{background:none!important;justify-content:center;display:block;text-align:center;color:var(--muted);padding:2px}
 .board .foot{display:flex;justify-content:center;margin-top:14px}
-.board{width:min(520px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:light-dark(#fff,#2a1f18);border-radius:22px;padding:18px 20px;box-shadow:0 10px 30px -18px rgba(80,40,0,.5)}
+.board{width:min(520px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overscroll-behavior:contain;overflow-y:auto;background:light-dark(#fff,#2a1f18);border-radius:22px;padding:18px 20px;box-shadow:0 10px 30px -18px rgba(80,40,0,.5)}
 .board-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
 .board h2{font:400 26px/1.1 "Jua",sans-serif;margin:0}
 .board .alt{background:#3a2412;box-shadow:0 4px 0 #1d1208;font-size:15px;padding:0 16px}
@@ -72,12 +72,25 @@ button:focus-visible{outline:3px solid #ffe08a;outline-offset:3px}
 .board .sc{font:400 20px "Jua",sans-serif;text-align:right;white-space:nowrap}
 .board .empty{color:var(--muted);text-align:center;padding:16px 0;margin:0}
 @media(max-width:420px){.pad{grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px)}.help{display:none}}
+.top{width:min(560px,100%);display:flex;flex-direction:column;align-items:center}.top .home{align-self:flex-start}
+/* 휴대폰: 한 화면에 모두 들어오도록 간결하게 */
+@media(max-width:600px),(max-height:1000px){
+  body{padding:6px 8px 10px}
+  .top{flex-direction:row;align-items:center;gap:8px;margin-bottom:6px}
+  .top .home{margin:0;font-size:15px;min-height:36px}
+  h1{font-size:24px;margin:0}
+  .sub,.legend{display:none}
+  .console{padding:10px 10px 14px;border-radius:22px 22px 40px 22px}
+  .hud{margin-bottom:8px;gap:6px}.hud div{padding:3px 6px;border-radius:10px}.hud b{font-size:19px}.hud small{font-size:12px}
+  .screen{padding:5px}.overlay{inset:5px;padding:10px;gap:8px}.overlay h2{font-size:26px}
+  .controls{margin-top:10px}
+}
 .home{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;margin:-6px 0 4px;color:inherit;font:400 17px "Jua",sans-serif;text-decoration:none;opacity:.8}.home:hover{opacity:1;text-decoration:underline}
 </style>
 </head>
 <body>
-<a class="home" href="../">← 게임 목록</a>
-<h1>뱀 게임</h1>
+<div class="top"><a class="home" href="../">← 게임 목록</a>
+<h1>뱀 게임</h1></div>
 <p class="sub">먹이를 먹을수록 길어지고, 시간이 갈수록 빨라져요.</p>
 
 <div class="console">
@@ -170,6 +183,20 @@ function resize() {
   draw();
 }
 const ro = new ResizeObserver(resize); ro.observe(cv);
+
+/* 페이지에 세로 스크롤이 생기면 게임 화면을 그만큼 줄여서 한 화면에 맞춤 */
+const scr = document.querySelector('.screen');
+function fit() {
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return; // 키보드가 올라온 동안은 그대로
+  scr.style.width = '';
+  const over = document.documentElement.scrollHeight - window.innerHeight;
+  if (over > 0) scr.style.width = Math.max(170, scr.getBoundingClientRect().width - over - 2) + 'px';
+}
+addEventListener('resize', fit);
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+if (document.fonts) document.fonts.ready.then(fit);
+addEventListener('load', fit);
+fit();
 
 function reset() {
   snake = [{x:7,y:10},{x:6,y:10},{x:5,y:10}];
