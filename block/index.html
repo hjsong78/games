@@ -15,15 +15,15 @@
 :root{color-scheme:light dark;--bg:light-dark(#e6f4ef,#10201c);--ink:light-dark(#17302a,#e4f3ee);--card:light-dark(#fff,#1a2e29);--muted:light-dark(#5b7770,#9dbab2);--coral:#ef5b45;--coral-dk:#b23a28;--deep:#21453c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center;padding:clamp(14px,3vw,32px) 12px 32px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;overscroll-behavior:none;display:flex;flex-direction:column;align-items:center;height:100vh;height:100dvh;padding:10px 12px 12px}
 h1{font:400 clamp(32px,6vw,44px)/1.05 "Jua",sans-serif;margin:0 0 4px}
 .sub{margin:0 0 14px;color:var(--muted);text-align:center}
 .wrap{width:min(760px,100%)}
 .hud{display:flex;gap:8px;margin-bottom:10px;font-family:"Jua",sans-serif}
 .hud div{background:var(--card);border-radius:14px;padding:6px 12px;flex:1;text-align:center;line-height:1.2;box-shadow:0 4px 14px -10px rgba(0,0,0,.4)}
 .hud small{display:block;font:13px "Gowun Dodum",sans-serif;color:var(--muted)}
-.hud b{font-size:22px;font-weight:400;white-space:nowrap}
-.stage{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(#bfe7dc,#8fd0c0);box-shadow:0 18px 40px -22px rgba(0,40,30,.6);aspect-ratio:4/3;max-height:68vh;width:100%}
+.hud b{display:block;font-size:22px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(#bfe7dc,#8fd0c0);box-shadow:0 18px 40px -22px rgba(0,40,30,.6);flex:1;min-height:200px;width:100%}
 .stage canvas{display:block;width:100%;height:100%;touch-action:none}
 .tip{position:absolute;left:12px;top:12px;right:12px;display:flex;justify-content:center;pointer-events:none}
 .tip span{background:rgba(255,255,255,.88);color:#17302a;border-radius:999px;padding:6px 14px;font-size:15px;text-align:center}
@@ -51,23 +51,45 @@ button:disabled{opacity:.45;cursor:default}
 .lock{font-size:14px;color:var(--muted);text-align:right;margin:0}.lock:empty{display:none}
 button[hidden]{display:none}
 .keys{font-size:14px;color:var(--muted);text-align:right;line-height:1.5}
-.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:20px}
-.legend div{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.35}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:12px 0}
+.legend div{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.35}
 .sw{flex:none;width:26px;height:26px;border-radius:6px}
-.levels{margin-top:20px;background:var(--card);border-radius:20px;padding:16px}
-.levels h2{font:400 22px "Jua",sans-serif;margin:0 0 10px}
 .lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
 .lv button{border-radius:14px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding:4px;font-size:20px}
 .lv button small{font:12px "Gowun Dodum",sans-serif;opacity:.9}
 .lv button.cur{outline:3px solid #ffd35a;outline-offset:2px}
+.wrap{flex:1;min-height:0;display:flex;flex-direction:column}
+.top{width:min(760px,100%);display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.top h1{flex:1;font-size:clamp(24px,5vw,36px);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .home{margin:0;align-self:center}
+.top button{padding:0 16px;font-size:16px}
+.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:rgba(10,30,25,.6)}
+.modal[hidden]{display:none}
+.sheet{width:min(560px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-radius:22px;padding:18px 20px}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.sheet h2{font:400 26px/1.1 "Jua",sans-serif;margin:0}
+.sheet p{margin:0 0 8px}
+.sheet .note{color:var(--muted);font-size:14px}
+@media(max-width:600px),(max-height:760px){
+  body{padding:6px 8px 10px}
+  .top .home{font-size:15px;min-height:40px;padding:0 2px}
+  .top button{min-height:38px;padding:0 12px;font-size:15px}
+  .hud{gap:5px;margin-bottom:6px}.hud div{padding:3px 6px;border-radius:10px}.hud b{font-size:18px}.hud small{font-size:12px}
+  .stage{border-radius:16px}
+  .controls{margin-top:10px;gap:10px}
+  .overlay h2{font-size:28px}.stars{font-size:28px}
+}
 @media(max-width:520px){.lock{text-align:center}.pad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(3,48px)}.keys{display:none}.side{align-items:stretch}}
 .home{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:0 4px;margin:-6px 0 4px;color:inherit;font:400 17px "Jua",sans-serif;text-decoration:none;opacity:.8}.home:hover{opacity:1;text-decoration:underline}
 </style>
 </head>
 <body>
-<a class="home" href="../">← 게임 목록</a>
-<h1>벽돌 굴리기</h1>
-<p class="sub">두 칸짜리 벽돌을 굴려서, 똑바로 세운 채로 빨간 구멍에 넣으세요.</p>
+<div class="top">
+  <a class="home" href="../">← 목록</a>
+  <h1>벽돌 굴리기</h1>
+  <button class="alt" id="lvBtn">레벨</button>
+  <button class="alt" id="helpBtn" aria-label="게임 방법">?</button>
+</div>
 
 <div class="wrap">
   <div class="hud">
@@ -107,18 +129,26 @@ button[hidden]{display:none}
       <div class="keys" id="keys"></div>
     </div>
   </div>
+</div>
 
-  <div class="legend">
+<div class="modal" id="lvModal" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
+    <div class="sheet-head"><h2 id="lvTitle">레벨 선택</h2><button class="alt" data-close>닫기</button></div>
+    <div class="lv" id="lvList"></div>
+  </section>
+</div>
+<div class="modal" id="helpModal" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="sheet-head"><h2 id="helpTitle">게임 방법</h2><button class="alt" data-close>닫기</button></div>
+    <p>두 칸짜리 벽돌을 굴려서, <b>똑바로 세운 채로</b> 빨간 구멍에 넣으면 통과예요. 판 밖으로 나가면 떨어져서 처음부터 다시 해요.</p>
+    <div class="legend">
     <div><span class="sw" style="background:#d9cdb4"></span>돌 타일: 자유롭게 지나가요</div>
     <div><span class="sw" style="background:#1b1b1b;box-shadow:inset 0 0 0 4px #e0402c"></span>목표 구멍: 세워서 넣으면 통과</div>
     <div><span class="sw" style="background:#f39a3d"></span>약한 타일: 세우면 깨져요</div>
     <div><span class="sw" style="background:radial-gradient(circle,#d9cdb4 28%,#5c6bd6 30% 50%,#d9cdb4 52%)"></span>스위치: 밟으면 다리가 생기거나 사라져요</div>
     <div><span class="sw" style="background:#7fb7e8"></span>다리: 스위치로 켜고 꺼요</div>
   </div>
-
-  <section class="levels">
-    <h2>레벨 선택</h2>
-    <div class="lv" id="lvList"></div>
+    <p class="note">조작: 방향키·WASD 또는 화면 밀기 · R 처음부터<br>같은 레벨을 5번 다시 도전하면 '한 수 취소'(Z), 10번이면 '힌트'(H)가 열려요.</p>
   </section>
 </div>
 
@@ -382,10 +412,8 @@ function buildLevel() {
     world.add(m); tiles[x + ',' + z] = m;
   }));
   syncBridges(true);
-  // 카메라: 판 전체가 보이도록
   const cx = (L.W - 1) / 2, cz = (L.H - 1) / 2, span = Math.max(L.W, L.H * 1.25);
-  camera.position.set(cx + span * 0.12, span * 0.95 + 3, cz + span * 0.78 + 3);
-  camera.lookAt(cx, 0, cz + 0.4);
+  fitCamera();
   sun.position.set(cx - 6, 14, cz + 6); sun.target.position.set(cx, 0, cz);
   const s = span; Object.assign(sun.shadow.camera, {left: -s, right: s, top: s, bottom: -s}); sun.shadow.camera.updateProjectionMatrix();
 }
@@ -405,9 +433,28 @@ function pose(s) {
   else { block.position.set(s.x, 0.5, s.z + 0.5); block.rotation.set(Math.PI / 2, 0, 0); }
 }
 
+// 카메라: 화면 비율에 상관없이 판 전체가 꽉 차게 보이도록 거리 조절
+function fitCamera() {
+  if (!L) return;
+  const target = new THREE.Vector3((L.W - 1) / 2, 0, (L.H - 1) / 2 + 0.3);
+  const dir = new THREE.Vector3(0.12, 0.95, 0.78).normalize();
+  const pts = [];
+  for (const x of [-0.5, L.W - 0.5]) for (const z of [-0.5, L.H - 0.5]) for (const y of [-0.25, 2]) pts.push(new THREE.Vector3(x, y, z));
+  let d = Math.max(L.W, L.H) * 1.4 + 4;
+  for (let i = 0; i < 8; i++) {
+    camera.position.copy(target).addScaledVector(dir, d); camera.lookAt(target);
+    camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+    let m = 0;
+    for (const p of pts) { const v = p.clone().project(camera); m = Math.max(m, Math.abs(v.x), Math.abs(v.y)); }
+    d *= m / 0.86;
+  }
+  camera.position.copy(target).addScaledVector(dir, d); camera.lookAt(target);
+}
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  fitCamera();
 }
 new ResizeObserver(resize).observe(stage);
 
@@ -559,12 +606,20 @@ function renderLevels() {
       `${i + 1}<small>${open ? (s ? '★'.repeat(s) + '☆'.repeat(3 - s) : l.name) : '잠김'}</small></button>`;
   }).join('');
 }
-$('lvList').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) loadLevel(+b.dataset.i); });
+$('lvList').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.disabled) { closeModals(); loadLevel(+b.dataset.i); } });
+/* 레벨 선택·게임 방법 창 */
+const openModal = id => { $(id).hidden = false; $(id).querySelector('[data-close]').focus(); };
+const closeModals = () => document.querySelectorAll('.modal').forEach(m => m.hidden = true);
+const anyModal = () => [...document.querySelectorAll('.modal')].some(m => !m.hidden);
+$('lvBtn').addEventListener('click', () => { renderLevels(); openModal('lvModal'); });
+$('helpBtn').addEventListener('click', () => openModal('helpModal'));
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) closeModals(); }));
 
 /* ================= 입력 ================= */
 const KEY = {ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right'};
 addEventListener('keydown', e => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (anyModal()) { if (k === 'Escape') { e.preventDefault(); closeModals(); } return; }
   if (KEY[k]) { e.preventDefault(); if (!playing && !$('ov').hidden && $('ovRetry').hidden) return $('ovMain').click(); go(KEY[k]); }
   else if (k === 'r') { e.preventDefault(); loadLevel(li, true); }
   else if (k === 'h') { e.preventDefault(); hint(); }
